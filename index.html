@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>할일 앱</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 48px 16px;
+    }
+
+    .container {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 540px;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      padding: 32px 28px 24px;
+      color: #fff;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+      padding: 24px 28px;
+      border-bottom: 1px solid #e8eaf0;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      color: #1f2937;
+    }
+
+    .input-area input:focus {
+      border-color: #667eea;
+    }
+
+    .btn-add {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-add:hover {
+      opacity: 0.9;
+    }
+
+    .btn-add:active {
+      transform: scale(0.96);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      padding: 16px 28px;
+      border-bottom: 1px solid #e8eaf0;
+    }
+
+    .filter-btn {
+      padding: 6px 16px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 20px;
+      background: transparent;
+      font-size: 0.85rem;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background: #667eea;
+      border-color: #667eea;
+      color: #fff;
+    }
+
+    .todo-list {
+      list-style: none;
+      padding: 12px 28px 24px;
+      min-height: 80px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.9rem;
+      padding: 32px 0;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #f3f4f6;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .todo-item:last-child {
+      border-bottom: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .todo-check {
+      width: 20px;
+      height: 20px;
+      accent-color: #667eea;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 0.95rem;
+      color: #1f2937;
+      word-break: break-word;
+    }
+
+    .todo-text.done {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    .edit-input {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1.5px solid #667eea;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      color: #1f2937;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.92);
+    }
+
+    .btn-edit {
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+
+    .btn-edit:hover {
+      background: #c7d2fe;
+    }
+
+    .btn-save {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .btn-save:hover {
+      background: #a7f3d0;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-delete:hover {
+      background: #fecaca;
+    }
+
+    .footer {
+      padding: 16px 28px;
+      border-top: 1px solid #e8eaf0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer span {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .btn-clear {
+      font-size: 0.8rem;
+      color: #ef4444;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-clear:hover {
+      background: #fee2e2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📝 할일 목록</h1>
+      <p>오늘 해야 할 일을 관리하세요</p>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="todoInput" placeholder="할일을 입력하세요..." maxlength="200" />
+      <button class="btn-add" id="addBtn" title="추가">＋</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">전체</button>
+      <button class="filter-btn" data-filter="active">진행 중</button>
+      <button class="filter-btn" data-filter="completed">완료</button>
+    </div>
+
+    <ul class="todo-list" id="todoList"></ul>
+
+    <div class="footer">
+      <span id="countText">할일 0개</span>
+      <button class="btn-clear" id="clearDoneBtn">완료 항목 삭제</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase, ref, push, update, remove, onValue
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    // Firebase 설정
+    const firebaseConfig = {
+      apiKey: "AIzaSyB4RIs47K6YPwJxyBgO4k0TUgFGDTZ8P9o",
+      authDomain: "hal-il-real.firebaseapp.com",
+      databaseURL: "https://hal-il-real-default-rtdb.firebaseio.com",
+      projectId: "hal-il-real",
+      storageBucket: "hal-il-real.firebasestorage.app",
+      messagingSenderId: "1045188806647",
+      appId: "1:1045188806647:web:8f79926f74236a6d00d0f2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const todosRef = ref(db, 'todos');
+
+    let todos = [];
+    let currentFilter = 'all';
+
+    const input = document.getElementById('todoInput');
+    const addBtn = document.getElementById('addBtn');
+    const todoList = document.getElementById('todoList');
+    const countText = document.getElementById('countText');
+    const clearDoneBtn = document.getElementById('clearDoneBtn');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    function getFiltered() {
+      if (currentFilter === 'active') return todos.filter(t => !t.done);
+      if (currentFilter === 'completed') return todos.filter(t => t.done);
+      return todos;
+    }
+
+    function render() {
+      const filtered = getFiltered();
+      todoList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        todoList.innerHTML = '<li class="empty-msg">할일이 없습니다 🎉</li>';
+      } else {
+        filtered.forEach(todo => {
+          const li = document.createElement('li');
+          li.className = 'todo-item';
+          li.dataset.id = todo.id;
+
+          li.innerHTML = `
+            <input type="checkbox" class="todo-check" ${todo.done ? 'checked' : ''} title="완료 체크" />
+            <span class="todo-text ${todo.done ? 'done' : ''}">${escapeHtml(todo.text)}</span>
+            <div class="actions">
+              <button class="btn-icon btn-edit" title="수정">✏️</button>
+              <button class="btn-icon btn-delete" title="삭제">🗑️</button>
+            </div>
+          `;
+
+          todoList.appendChild(li);
+        });
+      }
+
+      const activeCount = todos.filter(t => !t.done).length;
+      countText.textContent = `진행 중 ${activeCount}개 / 전체 ${todos.length}개`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    async function addTodo() {
+      const text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      input.value = '';
+      input.focus();
+      await push(todosRef, { text, done: false, createdAt: Date.now() });
+    }
+
+    async function toggleDone(id) {
+      const todo = todos.find(t => t.id === id);
+      if (todo) {
+        await update(ref(db, `todos/${id}`), { done: !todo.done });
+      }
+    }
+
+    async function deleteTodo(id) {
+      await remove(ref(db, `todos/${id}`));
+    }
+
+    function startEdit(id, li) {
+      const todo = todos.find(t => t.id === id);
+      if (!todo) return;
+
+      const span = li.querySelector('.todo-text');
+      const actions = li.querySelector('.actions');
+
+      const editInput = document.createElement('input');
+      editInput.type = 'text';
+      editInput.className = 'edit-input';
+      editInput.value = todo.text;
+      editInput.maxLength = 200;
+
+      span.replaceWith(editInput);
+      editInput.focus();
+      editInput.select();
+
+      actions.innerHTML = `
+        <button class="btn-icon btn-save" title="저장">✔️</button>
+        <button class="btn-icon btn-delete" title="삭제">🗑️</button>
+      `;
+
+      const saveEdit = async () => {
+        const newText = editInput.value.trim();
+        if (!newText) { editInput.focus(); return; }
+        await update(ref(db, `todos/${id}`), { text: newText });
+      };
+
+      actions.querySelector('.btn-save').addEventListener('click', saveEdit);
+      actions.querySelector('.btn-delete').addEventListener('click', () => deleteTodo(id));
+      editInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') saveEdit();
+        if (e.key === 'Escape') render();
+      });
+    }
+
+    // Realtime Database 실시간 동기화
+    onValue(todosRef, (snapshot) => {
+      const data = snapshot.val() || {};
+      todos = Object.entries(data)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => b.createdAt - a.createdAt);
+      render();
+    });
+
+    // Event delegation on list
+    todoList.addEventListener('click', (e) => {
+      const li = e.target.closest('.todo-item');
+      if (!li) return;
+      const id = li.dataset.id;
+
+      if (e.target.classList.contains('todo-check')) {
+        toggleDone(id);
+      } else if (e.target.closest('.btn-edit')) {
+        startEdit(id, li);
+      } else if (e.target.closest('.btn-delete')) {
+        deleteTodo(id);
+      }
+    });
+
+    addBtn.addEventListener('click', addTodo);
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    clearDoneBtn.addEventListener('click', async () => {
+      const done = todos.filter(t => t.done);
+      if (done.length === 0) return;
+      if (confirm(`완료된 항목 ${done.length}개를 삭제하시겠습니까?`)) {
+        await Promise.all(done.map(t => remove(ref(db, `todos/${t.id}`))));
+      }
+    });
+  </script>
+</body>
+</html>
